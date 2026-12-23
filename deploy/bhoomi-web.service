@@ -1,0 +1,46 @@
+[Unit]
+Description=Bhoomi Web (Node.js/Express) behind nginx
+Documentation=file:///opt/bhoomi-web/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bhoomi
+Group=bhoomi
+WorkingDirectory=/opt/bhoomi-web/app
+EnvironmentFile=/etc/bhoomi-web/app.env
+ExecStart=/usr/bin/node /opt/bhoomi-web/app/server.js
+# Restart on crash, but back off if it crash-loops.
+Restart=on-failure
+RestartSec=3
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# --- Hardening -------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Only this path needs to be writable (app writes nothing else).
+ReadWritePaths=/var/log/bhoomi-web
+# Read-only listen port (<1024 not needed: app binds 127.0.0.1:3000).
+
+# --- Logging (journald) ----------------------------------------------------
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bhoomi-web
+
+[Install]
+WantedBy=multi-user.target
