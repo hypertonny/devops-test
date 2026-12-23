@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bhoomi Web | Deployed with nginx + systemd</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #1e3a8a33, transparent), #0b1120;
+      color: #e2e8f0; padding: 2rem;
+    }
+    .card {
+      width: min(680px, 100%); background: #0f172acc; border: 1px solid #1e293b;
+      border-radius: 18px; padding: 2.2rem; box-shadow: 0 20px 60px #0008;
+      backdrop-filter: blur(6px);
+    }
+    h1 { margin: 0 0 .4rem; font-size: 1.9rem; letter-spacing: -.02em; }
+    p.sub { margin: 0 0 1.6rem; color: #94a3b8; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem;
+      border-radius: 999px; background: #16a34a1f; border: 1px solid #16a34a66;
+      color: #86efac; font-size: .8rem; font-weight: 600; margin-bottom: 1.2rem;
+    }
+    .pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 99px; background: #22c55e; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1.2rem; margin: 0 0 1.6rem; }
+    dt { color: #64748b; } dd { margin: 0; font-variant-numeric: tabular-nums; }
+    code { background: #1e293b; padding: .1rem .4rem; border-radius: 6px; color: #a5b4fc; }
+    pre { background: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 1rem; overflow: auto; font-size: .82rem; color: #7dd3fc; }
+    footer { margin-top: 1.2rem; font-size: .78rem; color: #475569; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="pill" id="pill">checking /health ...</span>
+    <h1>Bhoomi Web is live</h1>
+    <p class="sub">Served by nginx as a reverse proxy, running as the unprivileged <code>bhoomi</code> user under systemd.</p>
+
+    <dl id="facts">
+      <dt>App</dt><dd id="f-app">-</dd>
+      <dt>Version</dt><dd id="f-version">-</dd>
+      <dt>Environment</dt><dd id="f-env">-</dd>
+      <dt>Node.js</dt><dd id="f-node">-</dd>
+      <dt>Uptime</dt><dd id="f-uptime">-</dd>
+      <dt>Server time</dt><dd id="f-time">-</dd>
+    </dl>
+
+    <pre>GET /      -> this page (static, via express.static)
+GET /health -> {"status":"ok", ...}    # healthcheck.sh probes this
+GET /api/info -> JSON metadata</pre>
+    <footer>Try: <code>curl -s http://localhost/health</code></footer>
+  </main>
+
+  <script>
+    async function refresh() {
+      try {
+        const [h, i] = await Promise.all([
+          fetch('/health').then(r => r.json()),
+          fetch('/api/info').then(r => r.json()),
+        ]);
+        document.getElementById('pill').textContent = 'healthy';
+        document.getElementById('f-app').textContent = h.app;
+        document.getElementById('f-version').textContent = h.version;
+        document.getElementById('f-env').textContent = h.env;
+        document.getElementById('f-node').textContent = i.node;
+        document.getElementById('f-uptime').textContent = h.uptime_seconds + 's';
+        document.getElementById('f-time').textContent = new Date(h.timestamp).toLocaleString();
+      } catch (e) {
+        const pill = document.getElementById('pill');
+        pill.textContent = 'unhealthy';
+        pill.style.background = '#dc26261f';
+        pill.style.borderColor = '#dc262666';
+        pill.style.color = '#fca5a5';
+      }
+    }
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>
