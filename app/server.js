@@ -28,11 +28,28 @@ app.set('trust proxy', 'loopback');
 
 app.use(express.json());
 
+<<<<<<< HEAD
 // --- Feature: lightweight in-process metrics (feature/api-metrics) --------
 const metrics = { requests: 0, startedAt: new Date().toISOString() };
 app.use((req, res, next) => {
   metrics.requests += 1;
   res.setHeader('X-Request-Count', String(metrics.requests));
+=======
+// --- Feature: structured request logging (feature/request-logging) --------
+app.use((req, res, next) => {
+  const started = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    console.log(JSON.stringify({
+      ts: new Date().toISOString(),
+      method: req.method,
+      path: req.originalUrl,
+      status: res.statusCode,
+      ms: Number(ms.toFixed(1)),
+      ip: req.ip,
+    }));
+  });
+>>>>>>> origin/feature/request-logging
   next();
 });
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));

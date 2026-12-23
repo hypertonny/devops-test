@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project [CO4] — DevOps Deployment Report</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      line-height: 1.25;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 4px 0;
+    }
+    .toc {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px 22px;
+      margin-bottom: 28px;
+    }
+    .toc h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 20px;
+      columns: 2;
+      gap: 24px;
+    }
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .toc a:hover { text-decoration: underline; color: var(--accent); }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin-top: 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      font-size: 1.35rem;
+    }
+    h3 {
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    figure {
+      margin: 16px 0;
+      text-align: center;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    figcaption {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (max-width: 700px) {
+      .grid-2, .toc ol { grid-template-columns: 1fr; columns: 1; }
+    }
+    @media print {
+      body { background: #fff; }
+      section, header { border: none; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Project [CO4] — DevOps Server Setup &amp; Deployment Report</h1>
+    <p class="meta"><strong>Repository:</strong> <code>github.com/hypertonny/devops-test</code> · <strong>Author:</strong> hypertonny (rahuljp785@gmail.com)</p>
+    <p class="meta"><strong>Server:</strong> <code>sojo-46</code> (Ubuntu 26.04.1 LTS, Kernel 7.0.0-48-generic, 8 vCPU, 7.5 GiB RAM)</p>
+    <p class="meta"><strong>Stack:</strong> Node.js v22.22.1 + Express 4 · nginx 1.28.3 · systemd · ufw · OpenSSH</p>
+  </header>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#arch">Architecture &amp; Design</a></li>
+      <li><a href="#prep">Server Preparation</a></li>
+      <li><a href="#deploy">Application Deployment &amp; Reverse Proxy</a></li>
+      <li><a href="#security">Security &amp; Networking</a></li>
+      <li><a href="#flow">How an HTTP Request Travels</a></li>
+      <li><a href="#troubleshoot">Troubleshooting Lab (Break &amp; Fix)</a></li>
+      <li><a href="#monitor">Monitoring &amp; Automation</a></li>
+      <li><a href="#git">Git Workflow</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1. ARCHITECTURE -->
+  <section id="arch">
+    <h2>1. Architecture &amp; Design</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Designed a layered deployment where clients hit <code>ufw</code>, terminate TLS at <code>nginx</code>, and proxy to a Node.js/Express app managed by <code>systemd</code> under a non-login service user (<code>bhoomi</code>).
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        Separating the reverse proxy, process supervisor, and unprivileged app user limits blast radius, keeps secrets out of code, and makes the setup reproducible.
+      </div>
+    </div>
+
+    <figure>
+      <img src="figures/architecture.svg" alt="System Architecture Diagram" />
+      <figcaption>Figure 1 — Client → ufw → nginx (:80 redirect / :443 TLS) → systemd (bhoomi-web.service) → Express on 127.0.0.1:3000</figcaption>
+    </figure>
+
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Component</th><th>Location / Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Firewall</td><td><code>ufw</code> (netfilter)</td><td>Default deny incoming; allows only <code>22/tcp</code>, <code>80/tcp</code>, <code>443/tcp</code></td></tr>
+        <tr><td>Reverse Proxy</td><td><code>nginx 1.28.3</code></td><td><code>/etc/nginx/sites-available/nginx-bhoomi.conf</code> — 301 to HTTPS, TLS 1.2/1.3, security headers</td></tr>
+        <tr><td>Application</td><td>Node.js + Express</td><td><code>/opt/bhoomi-web/app</code> — binds <code>127.0.0.1:3000</code> only</td></tr>
+        <tr><td>Supervision</td><td><code>systemd</code></td><td><code>bhoomi-web.service</code> — <code>User=bhoomi</code>, <code>Restart=on-failure</code>, <code>ProtectSystem=strict</code></td></tr>
+        <tr><td>Config</td><td>Environment file</td><td><code>/etc/bhoomi-web/app.env</code> (<code>0640 root:bhoomi</code>) — no hard-coded secrets</td></tr>
+        <tr><td>Monitoring</td><td><code>healthcheck.sh</code> + cron</td><td>Checks disk, memory, CPU, and <code>/health</code>; logs to <code>/var/log/bhoomi-web/healthcheck.log</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 2. SERVER PREPARATION -->
+  <section id="prep">
+    <h2>2. Server Preparation</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Installed required system packages, created a dedicated <code>bhoomi</code> system user (<code>/usr/sbin/nologin</code>), and set up least-privilege directories.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        The app should never run as <code>root</code>. Giving <code>bhoomi</code> read-only access to app code and write access only to its own log/state directories prevents privilege escalation.
+      </div>
+    </div>
+
+    <h3>Commands Used</h3>
+    <pre><code>sudo apt-get update
+sudo apt-get install -y nginx openssh-server ufw curl openssl rsync jq dnsutils
+sudo useradd --system --home-dir /var/lib/bhoomi --create-home --shell /usr/sbin/nologin bhoomi
+sudo mkdir -p /opt/bhoomi-web/app /etc/bhoomi-web /var/log/bhoomi-web
+sudo chown root:root /opt/bhoomi-web/app &amp;&amp; sudo chmod 755 /opt/bhoomi-web/app
+sudo chown root:bhoomi /etc/bhoomi-web &amp;&amp; sudo chmod 750 /etc/bhoomi-web
+sudo chown bhoomi:bhoomi /var/log/bhoomi-web &amp;&amp; sudo chmod 750 /var/log/bhoomi-web</code></pre>
+
+    <div class="shots">
+      <figure>
+        <img src="../docs/screenshots/01-system-info.png" alt="System info" />
+        <figcaption>System information (<code>sojo-46</code>)</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/02-packages-installed.png" alt="Packages installed" />
+        <figcaption>Required packages installed</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/03-service-user.png" alt="Service user" />
+        <figcaption>Dedicated <code>bhoomi</code> service user</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/04-directory-permissions.png" alt="Directory permissions" />
+        <figcaption>Directory layout and permissions</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3. APPLICATION DEPLOYMENT -->
+  <section id="deploy">
+    <h2>3. Application Deployment &amp; Reverse Proxy</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Deployed the Express app to <code>/opt/bhoomi-web/app</code>, loaded runtime config from <code>/etc/bhoomi-web/app.env</code>, configured <code>bhoomi-web.service</code>, and put <code>nginx</code> in front with TLS.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        <code>systemd</code> restarts the app automatically on failure and isolates it; <code>nginx</code> handles TLS termination, HTTP→HTTPS redirects, and security headers.
+      </div>
+    </div>
+
+    <h3>Commands Used</h3>
+    <pre><code>sudo rsync -a app/ /opt/bhoomi-web/app/
+sudo cp deploy/app.env.example /etc/bhoomi-web/app.env
+sudo chmod 640 /etc/bhoomi-web/app.env &amp;&amp; sudo chown root:bhoomi /etc/bhoomi-web/app.env
+sudo cp deploy/bhoomi-web.service /etc/systemd/system/
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now bhoomi-web.service
+sudo cp deploy/nginx-bhoomi.conf /etc/nginx/sites-available/nginx-bhoomi.conf
+sudo ln -sf /etc/nginx/sites-available/nginx-bhoomi.conf /etc/nginx/sites-enabled/
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre>
+
+    <div class="shots">
+      <figure>
+        <img src="../docs/screenshots/05-app-deployed.png" alt="App deployed" />
+        <figcaption>Application files deployed</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/06-env-config.png" alt="Env config" />
+        <figcaption>Environment config (<code>app.env</code>)</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/07-systemd-service.png" alt="Systemd service" />
+        <figcaption><code>bhoomi-web.service</code> active</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/08-app-health-direct.png" alt="Direct health check" />
+        <figcaption>Direct <code>/health</code> check on <code>127.0.0.1:3000</code></figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/09-nginx-tls.png" alt="Nginx TLS" />
+        <figcaption>Nginx TLS configuration</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/10-nginx-proxy-curl.png" alt="Nginx proxy curl" />
+        <figcaption>HTTPS proxy response via <code>curl</code></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. SECURITY & NETWORKING -->
+  <section id="security">
+    <h2>4. Security &amp; Networking</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Disabled SSH password authentication via <code>/etc/ssh/sshd_config.d/01-hardening.conf</code>, enabled <code>ufw</code> allowing only ports 22, 80, and 443, and verified reachability with <code>curl</code>, <code>ss</code>, <code>dig</code>, and <code>ping</code>.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        Key-only SSH stops brute-force password attacks, and a default-deny firewall ensures only intended services are exposed to the network.
+      </div>
+    </div>
+
+    <h3>Commands Used</h3>
+    <pre><code>sudo cp deploy/01-hardening.conf /etc/ssh/sshd_config.d/01-hardening.conf
+sudo sshd -t &amp;&amp; sudo systemctl reload ssh
+sudo ufw default deny incoming
+sudo ufw allow 22/tcp &amp;&amp; sudo ufw allow 80/tcp &amp;&amp; sudo ufw allow 443/tcp
+sudo ufw --force enable
+ss -tulnp
+dig +short localhost
+ping -c 2 127.0.0.1
+curl -sk https://localhost/health</code></pre>
+
+    <div class="shots">
+      <figure>
+        <img src="../docs/screenshots/11-ssh-key-login.png" alt="SSH key login" />
+        <figcaption>SSH key-based login</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/12-ssh-hardening.png" alt="SSH hardening" />
+        <figcaption><code>sshd -T</code> hardening check</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/13-ssh-password-refused.png" alt="SSH password refused" />
+        <figcaption>Password login refused</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/14-ufw-rules.png" alt="UFW rules" />
+        <figcaption><code>ufw status</code> rules</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/15-verify-ss-dig-ping.png" alt="Network verification" />
+        <figcaption>Verification with <code>ss</code>, <code>dig</code>, and <code>ping</code></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. HTTP REQUEST FLOW -->
+  <section id="flow">
+    <h2>5. How an HTTP Request Travels</h2>
+    <p>When a user opens <code>https://sojo-46/health</code> in a browser:</p>
+    <ol>
+      <li><strong>DNS Resolution:</strong> The client resolves the hostname (<code>sojo-46</code>) to an IP address via <code>/etc/hosts</code> or DNS.</li>
+      <li><strong>TCP &amp; Firewall:</strong> The client opens a TCP connection to port <code>443</code>. <code>ufw</code> (netfilter) inspects the packet and allows it because <code>443/tcp</code> is permitted.</li>
+      <li><strong>TLS Handshake:</strong> <code>nginx</code> presents its TLS certificate and negotiates an encrypted TLS 1.2/1.3 session.</li>
+      <li><strong>Reverse Proxy:</strong> <code>nginx</code> decrypts the HTTP request, adds proxy headers (<code>X-Real-IP</code>, <code>X-Forwarded-For</code>), and forwards it to <code>http://127.0.0.1:3000</code>.</li>
+      <li><strong>Application:</strong> Express inside <code>bhoomi-web.service</code> (running as <code>bhoomi</code>) handles <code>GET /health</code> and returns JSON <code>200 OK</code> back through <code>nginx</code> to the client.</li>
+    </ol>
+  </section>
+
+  <!-- 6. TROUBLESHOOTING LAB -->
+  <section id="troubleshoot">
+    <h2>6. Troubleshooting Lab (Break → Diagnose → Fix)</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Deliberately stopped <code>bhoomi-web.service</code> (and tested port/firewall blocks) using <code>scripts/troubleshoot-lab.sh</code>, diagnosed the resulting <code>502 Bad Gateway</code>, and restored service.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        Practicing failure scenarios builds a repeatable diagnostic habit: check external response → check proxy logs → check listening sockets → check service status.
+      </div>
+    </div>
+
+    <h3>Diagnostic &amp; Fix Commands</h3>
+    <pre><code>sudo systemctl stop bhoomi-web.service          # 1. Break
+curl -skI https://localhost/health              # 2. Observe 502 Bad Gateway
+sudo systemctl status bhoomi-web.service        # 3. Diagnose: inactive (dead)
+ss -tulnp | grep 3000                           #    Confirm nothing listening on :3000
+sudo systemctl start bhoomi-web.service         # 4. Fix
+curl -sk https://localhost/health               # 5. Verify 200 OK</code></pre>
+
+    <figure>
+      <img src="../docs/screenshots/17-break-app-stopped.png" alt="Break-fix lab" />
+      <figcaption>Deliberate service stop, 502 diagnosis, and recovery</figcaption>
+    </figure>
+  </section>
+
+  <!-- 7. MONITORING & AUTOMATION -->
+  <section id="monitor">
+    <h2>7. Monitoring &amp; Automation</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Wrote <code>scripts/healthcheck.sh</code> (scheduled via cron) to check disk, memory, CPU, and <code>/health</code> with timestamped logs and threshold warnings, plus <code>scripts/setup.sh</code> to reproduce the entire server on a fresh VM.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        Automated health checks catch resource exhaustion or app downtime early, and an idempotent <code>setup.sh</code> eliminates manual configuration drift.
+      </div>
+    </div>
+
+    <h3>Commands Used</h3>
+    <pre><code>sudo ./scripts/setup.sh                         # Idempotent full server setup
+sudo ./scripts/healthcheck.sh                   # Run health check with thresholds
+./scripts/verify.sh --full                      # Full verification suite</code></pre>
+
+    <div class="shots">
+      <figure>
+        <img src="../docs/screenshots/21-healthcheck-ok.png" alt="Healthcheck OK" />
+        <figcaption><code>healthcheck.sh</code> passing</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/22-healthcheck-warn-crit.png" alt="Healthcheck warnings" />
+        <figcaption>Threshold warning/critical output</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/23-cron-schedule.png" alt="Cron schedule" />
+        <figcaption>Cron schedule for monitoring</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/24-setup-sh-rerun.png" alt="Setup.sh rerun" />
+        <figcaption>Idempotent <code>setup.sh</code> re-run</figcaption>
+      </figure>
+      <figure>
+        <img src="../docs/screenshots/25-verify-full-1.png" alt="Verify full" />
+        <figcaption><code>verify.sh --full</code> output</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8. GIT WORKFLOW -->
+  <section id="git">
+    <h2>8. Git Workflow</h2>
+    <div class="grid-2">
+      <div class="box">
+        <strong>What we did</strong>
+        Maintained all scripts, configs, and docs in Git with 9+ meaningful commits, a <code>.gitignore</code> excluding <code>node_modules/</code> and secrets, two feature branches (<code>feature/api-metrics</code>, <code>feature/request-logging</code>), and a <code>v1.0</code> tag.
+      </div>
+      <div class="box">
+        <strong>Why we did it</strong>
+        Clean commit history, feature branches, and tags allow teammates to review changes, resolve conflicts safely, and reproduce exact releases.
+      </div>
+    </div>
+    <pre><code>git log --oneline --graph --all
+git tag -l</code></pre>
+  </section>
+
+</div>
+</body>
+</html>
