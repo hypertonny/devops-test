@@ -27,6 +27,14 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 
 app.use(express.json());
+
+// --- Feature: lightweight in-process metrics (feature/api-metrics) --------
+const metrics = { requests: 0, startedAt: new Date().toISOString() };
+app.use((req, res, next) => {
+  metrics.requests += 1;
+  res.setHeader('X-Request-Count', String(metrics.requests));
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 // --- Routes ---------------------------------------------------------------
@@ -53,6 +61,11 @@ app.get('/api/info', (req, res) => {
     pid: process.pid,
     timestamp: new Date().toISOString(),
   });
+});
+
+// Simple traffic counters, handy for a quick check without a metrics stack.
+app.get('/api/metrics', (req, res) => {
+  res.json({ requests_total: metrics.requests, started_at: metrics.startedAt, timestamp: new Date().toISOString() });
 });
 
 // Everything else -> 404 JSON so monitoring never parses HTML by mistake.
