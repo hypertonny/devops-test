@@ -1,0 +1,53 @@
+# ---- Node.js ----------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm/
+.cache/
+
+# ---- Local runtime / secrets ------------------------------------------------
+# Real server config with secrets is NEVER committed (example file is committed).
+.env
+.env.*
+!.env.example
+app.env
+*.pem
+*.key
+!deploy/*.example
+deploy/bhoomi.key
+/bhoomi.key
+
+# ---- Local install / deploy artefacts ----------------------------------------
+*.log
+logs/
+tmp/
+run/
+.pids
+dist/
+build/
+coverage/
+
+# ---- Editor / OS --------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ---- Python (healthcheck helpers, if added later) ---------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Tooling scratch ---------------------------------------------------------
+.freepi/
+artifacts/
+*.bak
+*.orig
+*.rej
+
+# ---- Screenshots: keep the curated evidence set, ignore stray screen dumps ----
+docs/screenshots/*.tmp
+docs/screenshots/scratch/
