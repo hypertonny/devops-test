@@ -27,6 +27,23 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 
 app.use(express.json());
+
+// --- Feature: structured request logging (feature/request-logging) --------
+app.use((req, res, next) => {
+  const started = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    console.log(JSON.stringify({
+      ts: new Date().toISOString(),
+      method: req.method,
+      path: req.originalUrl,
+      status: res.statusCode,
+      ms: Number(ms.toFixed(1)),
+      ip: req.ip,
+    }));
+  });
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 // --- Routes ---------------------------------------------------------------
